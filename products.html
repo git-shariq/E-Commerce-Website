@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop - StyleHub</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <a href="index.html" class="logo">StyleHub</a>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="products.html" class="active">Shop</a></li>
+                    <li><a href="cart.html">Cart <span class="cart-count">0</span></a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="products-page">
+            <div class="container">
+                <h1>Shop All Products</h1>
+
+                <div class="filters">
+                    <button class="filter-btn active" data-category="all">All</button>
+                    <button class="filter-btn" data-category="men">Men</button>
+                    <button class="filter-btn" data-category="women">Women</button>
+                    <button class="filter-btn" data-category="accessories">Accessories</button>
+                </div>
+
+                <div class="product-grid" id="product-grid"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>StyleHub</h4>
+                    <p>Your destination for the latest fashion trends.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="products.html">Shop</a></li>
+                        <li><a href="cart.html">Cart</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>support@stylehub.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 StyleHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = document.getElementById('product-grid');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+
+            // Get category from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const categoryParam = urlParams.get('category');
+
+            function renderProducts(category) {
+                const filtered = category === 'all'
+                    ? products
+                    : products.filter(p => p.category === category);
+
+                grid.innerHTML = filtered.map(product => `
+                    <div class="product-card">
+                        <img src="${product.image}" alt="${product.name}">
+                        <div class="product-info">
+                            <h3>${product.name}</h3>
+                            <p class="price">$${product.price}</p>
+                            <button class="btn-primary" onclick="addToCart(${product.id})">Add to Cart</button>
+                            <a href="product-detail.html?id=${product.id}" class="btn-secondary">View Details</a>
+                        </div>
+                    </div>
+                `).join('');
+
+                updateCartCount();
+            }
+
+            // Set active filter from URL or default
+            let activeCategory = categoryParam || 'all';
+            filterBtns.forEach(btn => {
+                if (btn.dataset.category === activeCategory) {
+                    btn.classList.add('active');
+                }
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeCategory = btn.dataset.category;
+                    renderProducts(activeCategory);
+                });
+            });
+
+            renderProducts(activeCategory);
+        });
+    </script>
+</body>
+</html>
